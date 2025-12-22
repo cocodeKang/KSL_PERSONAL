@@ -3620,6 +3620,7 @@
 // 0: OFF(끝나면 멈춤)
 // 1: ON(끝나면 다음 영상 자동 재생)
 // 2: LOOP(끝나면 같은 영상 처음부터 반복 재생)
+    
 let autoPlayMode = 0;
 
 function updateAutoPlayUI() {
@@ -3629,11 +3630,15 @@ function updateAutoPlayUI() {
   } else if (autoPlayMode === 1) {
     autoNextBtn.textContent = "자동재생: ON";
     autoNextBtn.classList.add("on");
-  } else {
+  } else if (autoPlayMode === 2) {
     autoNextBtn.textContent = "자동재생: 반복";
+    autoNextBtn.classList.add("on");
+  } else {
+    autoNextBtn.textContent = "자동재생: 넘기면 재생";
     autoNextBtn.classList.add("on");
   }
 }
+
 
 // 버튼 클릭할 때 0 → 1 → 2 → 0 순환
 autoNextBtn.addEventListener("click", () => {
