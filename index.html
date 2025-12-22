@@ -3392,6 +3392,36 @@
     const sentencePopupBtn = document.getElementById("sentencePopupBtn"); // ← 추가
     const hidePopupBtn = document.getElementById("hidePopupBtn");
     const autoNextBtn = document.getElementById("autoNextToggle");
+// ✅ 팝업(오버레이) 떠있을 때 화면(비디오 영역) 클릭/터치하면 닫기
+function closeOverlayIfOpen() {
+  if (exampleOverlayEl.classList.contains("show")) {
+    hideOverlay();
+    return true;
+  }
+  return false;
+}
+
+// 오버레이 자체를 눌러도 닫힘 (버블링 막아서 뒤 이벤트 중복 방지)
+exampleOverlayEl.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  closeOverlayIfOpen();
+});
+
+exampleOverlayEl.addEventListener("touchend", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  closeOverlayIfOpen();
+}, { passive: false });
+
+// 비디오 영역(검은 배경 포함) 눌러도 닫힘
+videoWrapperEl.addEventListener("click", () => {
+  closeOverlayIfOpen();
+});
+
+videoWrapperEl.addEventListener("touchend", () => {
+  closeOverlayIfOpen();
+}, { passive: true });
 
 
     // ===== 3. 도우미 함수들 =====
