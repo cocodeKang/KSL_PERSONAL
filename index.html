@@ -3486,15 +3486,21 @@
       saveState();
     }
 
-    function nextClip() {
-      const nextIndex = (currentIndex + 1) % clipsCurrent.length;
-      loadClip(nextIndex);
-    }
+   function shouldAutoplayWhenSkip() {
+  // ✅ 3번 모드에서만 “넘기면 자동재생”
+  return autoPlayMode === 3;
+}
 
-    function prevClip() {
-      const prevIndex = (currentIndex - 1 + clipsCurrent.length) % clipsCurrent.length;
-      loadClip(prevIndex);
-    }
+function nextClip() {
+  const nextIndex = (currentIndex + 1) % clipsCurrent.length;
+  loadClip(nextIndex, { autoplay: shouldAutoplayWhenSkip() });
+}
+
+function prevClip() {
+  const prevIndex = (currentIndex - 1 + clipsCurrent.length) % clipsCurrent.length;
+  loadClip(prevIndex, { autoplay: shouldAutoplayWhenSkip() });
+}
+
 
     function changeSpeed(delta) {
       let newRate = videoEl.playbackRate + delta;
@@ -3584,9 +3590,10 @@
           </div>
           <div style="opacity:0.6; font-size:0.75rem;">${fileLabel}</div>
         `;
-        div.addEventListener("click", () => {
-          loadClip(idx);
-        });
+       div.addEventListener("click", () => {
+  loadClip(idx, { autoplay: shouldAutoplayWhenSkip() });
+});
+
         listContainerEl.appendChild(div);
       });
       updateListActive();
@@ -3642,24 +3649,23 @@ function updateAutoPlayUI() {
 
 // 버튼 클릭할 때 0 → 1 → 2 → 0 순환
 autoNextBtn.addEventListener("click", () => {
-  autoPlayMode = (autoPlayMode + 1) % 3;
+  autoPlayMode = (autoPlayMode + 1) % 4;
   updateAutoPlayUI();
 });
 
 // 영상이 끝났을 때 동작
 videoEl.addEventListener("ended", () => {
   if (autoPlayMode === 1) {
-    // 다음 영상 자동재생
     const nextIndex = (currentIndex + 1) % clipsCurrent.length;
     loadClip(nextIndex, { autoplay: true });
   } else if (autoPlayMode === 2) {
-    // 같은 영상 반복
     videoEl.currentTime = 0;
     videoEl.play().catch(() => {});
   } else {
-    // OFF: 아무것도 안 함 (끝에서 멈춤)
+    // 0(OFF), 3(넘기면 재생): 끝나면 멈춤
   }
 });
+
 
 
     // ===== 키보드 단축키 =====
